@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BerryPay - Test Interface</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+        }
+        .feature-card {
+            transition: transform 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        .payment-method {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .payment-method.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .payment-method:hover {
+            background-color: #f8f9fa;
+        }
+        .payment-method.active:hover {
+            background-color: #0056b3;
+        }
+        .response-container {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+        }
+        .api-endpoint {
+            background-color: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-credit-card me-2"></i>BerryPay
+            </a>
+            <span class="navbar-text">
+                <span class="badge bg-success status-badge">
+                    <i class="fas fa-circle me-1"></i>System Online
+                </span>
+            </span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-rocket me-3"></i>BerryPay Test Interface
+            </h1>
+            <p class="lead mb-4">
+                Comprehensive Payment Gateway Testing Platform
+            </p>
+            <p class="mb-0">
+                Test hybrid checkout, corporate billing, fraud detection, and admin features
+            </p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <!-- Quick Actions -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="fas fa-tachometer-alt me-2"></i>Quick Actions
+                </h2>
+                <div class="row">
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <button class="btn btn-primary w-100" onclick="checkSystemHealth()">
+                            <i class="fas fa-heart-pulse me-2"></i>System Health
+                        </button>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <button class="btn btn-info w-100" onclick="showApiDocs()">
+                            <i class="fas fa-book me-2"></i>API Documentation
+                        </button>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <button class="btn btn-success w-100" onclick="testGraphQL()">
+                            <i class="fas fa-code me-2"></i>GraphQL Playground
+                        </button>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <button class="btn btn-warning w-100" onclick="viewLogs()">
+                            <i class="fas fa-file-lines me-2"></i>View Logs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Testing Sections -->
+        <div class="row">
+            <!-- Authentication Testing -->
+            <div class="col-lg-6 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user-shield me-2"></i>Authentication Testing
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Email:</label>
+                            <input type="email" class="form-control" id="loginEmail" value="admin@berrypay.com" placeholder="Enter email">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password:</label>
+                            <input type="password" class="form-control" id="loginPassword" value="admin123" placeholder="Enter password">
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" onclick="testLogin()">
+                                <i class="fas fa-sign-in-alt me-2"></i>Test Login
+                            </button>
+                            <button class="btn btn-outline-primary" onclick="testRegister()">
+                                <i class="fas fa-user-plus me-2"></i>Test Registration
+                            </button>
+                        </div>
+                        <div id="authResponse" class="response-container" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hybrid Checkout Testing -->
+            <div class="col-lg-6 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-credit-card me-2"></i>Hybrid Checkout Testing
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Payment Method:</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <div class="payment-method border rounded p-2 text-center" onclick="selectPaymentMethod('CARD')">
+                                        <i class="fas fa-credit-card"></i><br>Card
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="payment-method border rounded p-2 text-center" onclick="selectPaymentMethod('MOBILE_MONEY')">
+                                        <i class="fas fa-mobile-alt"></i><br>M-Pesa
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="payment-method border rounded p-2 text-center" onclick="selectPaymentMethod('BANK_TRANSFER')">
+                                        <i class="fas fa-university"></i><br>Bank
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="payment-method border rounded p-2 text-center" onclick="selectPaymentMethod('PAYONTERMS')">
+                                        <i class="fas fa-calendar"></i><br>Terms
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="form-label">Amount (KES):</label>
+                                <input type="number" class="form-control" id="paymentAmount" value="1000" placeholder="1000">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Currency:</label>
+                                <select class="form-control" id="paymentCurrency">
+                                    <option value="KES">KES</option>
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-grid mt-3">
+                            <button class="btn btn-success" onclick="testPayment()">
+                                <i class="fas fa-money-bill-wave me-2"></i>Process Payment
+                            </button>
+                        </div>
+                        <div id="paymentResponse" class="response-container" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Corporate Billing Testing -->
+            <div class="col-lg-6 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-building me-2"></i>Corporate Billing Testing
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Company Name:</label>
+                            <input type="text" class="form-control" id="companyName" value="ABC Corporation" placeholder="Company name">
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="form-label">Credit Limit:</label>
+                                <input type="number" class="form-control" id="creditLimit" value="500000" placeholder="500000">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Payment Terms:</label>
+                                <select class="form-control" id="paymentTerms">
+                                    <option value="30">30 Days</option>
+                                    <option value="60">60 Days</option>
+                                    <option value="90">90 Days</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 mt-3">
+                            <button class="btn btn-info" onclick="testCreateCorporateClient()">
+                                <i class="fas fa-plus me-2"></i>Create Client
+                            </button>
+                            <button class="btn btn-outline-info" onclick="testGenerateInvoice()">
+                                <i class="fas fa-file-invoice me-2"></i>Generate Invoice
+                            </button>
+                        </div>
+                        <div id="corporateResponse" class="response-container" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard Testing -->
+            <div class="col-lg-6 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users-cog me-2"></i>Admin Dashboard Testing
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-warning" onclick="testAdminDashboard()">
+                                <i class="fas fa-chart-line me-2"></i>Dashboard Stats
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="testMerchantList()">
+                                <i class="fas fa-store me-2"></i>Merchant List
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="testTransactionList()">
+                                <i class="fas fa-list me-2"></i>Transaction List
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="testFraudAlerts()">
+                                <i class="fas fa-shield-alt me-2"></i>Fraud Alerts
+                            </button>
+                        </div>
+                        <div id="adminResponse" class="response-container" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Response Display -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-terminal me-2"></i>API Response Monitor
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="globalResponse" class="response-container">
+                            <div class="text-muted text-center py-4">
+                                <i class="fas fa-code fa-2x mb-2"></i><br>
+                                API responses will appear here...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Endpoints Reference -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-book-open me-2"></i>API Endpoints Reference
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Authentication</h6>
+                                <ul class="list-unstyled">
+                                    <li><span class="api-endpoint">POST /api/auth/login</span> - User login</li>
+                                    <li><span class="api-endpoint">POST /api/auth/register</span> - User registration</li>
+                                    <li><span class="api-endpoint">POST /api/auth/logout</span> - User logout</li>
+                                </ul>
+                                
+                                <h6>Payments</h6>
+                                <ul class="list-unstyled">
+                                    <li><span class="api-endpoint">POST /api/payments/process</span> - Process payment</li>
+                                    <li><span class="api-endpoint">GET /api/payments/:id</span> - Get payment details</li>
+                                    <li><span class="api-endpoint">POST /api/payments/:id/refund</span> - Refund payment</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Corporate</h6>
+                                <ul class="list-unstyled">
+                                    <li><span class="api-endpoint">POST /api/corporate/clients</span> - Create client</li>
+                                    <li><span class="api-endpoint">POST /api/corporate/invoices</span> - Generate invoice</li>
+                                    <li><span class="api-endpoint">GET /api/corporate/clients/:id/aging</span> - Aging report</li>
+                                </ul>
+                                
+                                <h6>Admin</h6>
+                                <ul class="list-unstyled">
+                                    <li><span class="api-endpoint">GET /api/admin/dashboard</span> - Dashboard stats</li>
+                                    <li><span class="api-endpoint">GET /api/admin/merchants</span> - Merchant list</li>
+                                    <li><span class="api-endpoint">GET /api/admin/fraud-alerts</span> - Fraud alerts</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">
+                <i class="fas fa-code me-2"></i>BerryPay Payment Gateway - Test Interface
+                <span class="mx-3">|</span>
+                <i class="fas fa-clock me-1"></i>Server Time: <span id="serverTime"></span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Global variables
+        let authToken = null;
+        let selectedPaymentMethod = 'CARD';
+        
+        // Update server time
+        function updateServerTime() {
+            document.getElementById('serverTime').textContent = new Date().toLocaleString();
+        }
+        setInterval(updateServerTime, 1000);
+        updateServerTime();
+
+        // Utility functions
+        function displayResponse(containerId, data, status = 'success') {
+            const container = document.getElementById(containerId);
+            const globalContainer = document.getElementById('globalResponse');
+            
+            const timestamp = new Date().toLocaleString();
+            const statusClass = status === 'success' ? 'text-success' : 'text-danger';
+            
+            const responseHtml = `
+                <div class="mb-2">
+                    <small class="text-muted">[${timestamp}]</small>
+                    <span class="badge ${status === 'success' ? 'bg-success' : 'bg-danger'} ms-2">${status.toUpperCase()}</span>
+                </div>
+                <pre class="${statusClass}">${JSON.stringify(data, null, 2)}</pre>
+                <hr>
+            `;
+            
+            if (container) {
+                container.style.display = 'block';
+                container.innerHTML = responseHtml;
+            }
+            
+            globalContainer.innerHTML = responseHtml + globalContainer.innerHTML;
+        }
+
+        function makeApiRequest(url, method = 'GET', data = null) {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+            
+            if (authToken) {
+                options.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            
+            return fetch(url, options)
+                .then(response => response.json())
+                .catch(error => ({
+                    success: false,
+                    message: 'Network error: ' + error.message
+                }));
+        }
+
+        // Payment method selection
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('active');
+            });
+            event.target.closest('.payment-method').classList.add('active');
+        }
+
+        // System health check
+        async function checkSystemHealth() {
+            const response = await makeApiRequest('/health');
+            displayResponse('globalResponse', response, response.status === 'healthy' ? 'success' : 'error');
+        }
+
+        // Show API documentation
+        async function showApiDocs() {
+            const response = await makeApiRequest('/api/docs');
+            displayResponse('globalResponse', response);
+        }
+
+        // Test GraphQL
+        function testGraphQL() {
+            window.open('/graphql', '_blank');
+        }
+
+        // View logs (placeholder)
+        function viewLogs() {
+            displayResponse('globalResponse', {
+                message: "Log viewing feature would require backend implementation",
+                suggestion: "Check server console or log files for detailed application logs"
+            }, 'info');
+        }
+
+        // Authentication tests
+        async function testLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const response = await makeApiRequest('/api/auth/login', 'POST', {
+                email: email,
+                password: password
+            });
+            
+            if (response.success && response.token) {
+                authToken = response.token;
+                displayResponse('authResponse', response, 'success');
+            } else {
+                displayResponse('authResponse', response, 'error');
+            }
+        }
+
+        async function testRegister() {
+            const response = await makeApiRequest('/api/auth/register', 'POST', {
+                email: 'test@merchant.com',
+                password: 'password123',
+                firstName: 'Test',
+                lastName: 'Merchant',
+                businessName: 'Test Business',
+                businessType: 'E-commerce',
+                country: 'KE'
+            });
+            
+            displayResponse('authResponse', response, response.success ? 'success' : 'error');
+        }
+
+        // Payment tests
+        async function testPayment() {
+            const amount = document.getElementById('paymentAmount').value;
+            const currency = document.getElementById('paymentCurrency').value;
+            
+            let paymentDetails = {};
+            
+            switch(selectedPaymentMethod) {
+                case 'CARD':
+                    paymentDetails = {
+                        cardNumber: '4111111111111111',
+                        expiryMonth: '12',
+                        expiryYear: '2025',
+                        cvv: '123',
+                        holderName: 'Test User'
+                    };
+                    break;
+                case 'MOBILE_MONEY':
+                    paymentDetails = {
+                        phoneNumber: '+254712345678',
+                        provider: 'mpesa'
+                    };
+                    break;
+                case 'BANK_TRANSFER':
+                    paymentDetails = {
+                        accountNumber: '1234567890',
+                        bankCode: 'KCBLKENX',
+                        accountName: 'Test User'
+                    };
+                    break;
+                case 'PAYONTERMS':
+                    paymentDetails = {
+                        creditTerms: 30,
+                        creditLimit: 100000
+                    };
+                    break;
+            }
+            
+            const response = await makeApiRequest('/api/payments/process', 'POST', {
+                merchantId: 'merchant_123',
+                amount: parseFloat(amount),
+                currency: currency,
+                paymentMethod: selectedPaymentMethod,
+                customerDetails: {
+                    email: 'customer@example.com',
+                    phone: '+254712345678',
+                    name: 'Test Customer'
+                },
+                paymentDetails: paymentDetails
+            });
+            
+            displayResponse('paymentResponse', response, response.success ? 'success' : 'error');
+        }
+
+        // Corporate tests
+        async function testCreateCorporateClient() {
+            const companyName = document.getElementById('companyName').value;
+            const creditLimit = document.getElementById('creditLimit').value;
+            const paymentTerms = document.getElementById('paymentTerms').value;
+            
+            const response = await makeApiRequest('/api/corporate/clients', 'POST', {
+                companyName: companyName,
+                contactEmail: 'finance@' + companyName.toLowerCase().replace(/\s+/g, '') + '.com',
+                contactPhone: '+254712345678',
+                creditLimit: parseFloat(creditLimit),
+                paymentTerms: parseInt(paymentTerms),
+                billingAddress: {
+                    street: '123 Business Avenue',
+                    city: 'Nairobi',
+                    country: 'KE',
+                    postalCode: '00100'
+                }
+            });
+            
+            displayResponse('corporateResponse', response, response.success ? 'success' : 'error');
+        }
+
+        async function testGenerateInvoice() {
+            const response = await makeApiRequest('/api/corporate/invoices', 'POST', {
+                clientId: 'client_123',
+                items: [
+                    {
+                        description: 'Software License',
+                        quantity: 1,
+                        unitPrice: 50000,
+                        total: 50000
+                    },
+                    {
+                        description: 'Setup Fee',
+                        quantity: 1,
+                        unitPrice: 10000,
+                        total: 10000
+                    }
+                ],
+                dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+            });
+            
+            displayResponse('corporateResponse', response, response.success ? 'success' : 'error');
+        }
+
+        // Admin tests
+        async function testAdminDashboard() {
+            const response = await makeApiRequest('/api/admin/dashboard');
+            displayResponse('adminResponse', response, response.success ? 'success' : 'error');
+        }
+
+        async function testMerchantList() {
+            const response = await makeApiRequest('/api/admin/merchants');
+            displayResponse('adminResponse', response, response.success ? 'success' : 'error');
+        }
+
+        async function testTransactionList() {
+            const response = await makeApiRequest('/api/admin/transactions');
+            displayResponse('adminResponse', response, response.success ? 'success' : 'error');
+        }
+
+        async function testFraudAlerts() {
+            const response = await makeApiRequest('/api/admin/fraud-alerts');
+            displayResponse('adminResponse', response, response.success ? 'success' : 'error');
+        }
+
+        // Initialize default payment method
+        document.addEventListener('DOMContentLoaded', function() {
+            selectPaymentMethod('CARD');
+            checkSystemHealth();
+        });
+    </script>
+</body>
+</html>

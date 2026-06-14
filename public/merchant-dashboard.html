@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BerryPay Merchant Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        .transaction-badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        .navbar-custom {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="sidebar p-3" style="width: 250px;">
+            <div class="d-flex align-items-center mb-4">
+                <i class="fas fa-credit-card fa-2x me-3"></i>
+                <h4 class="mb-0">BerryPay</h4>
+            </div>
+            
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('transactions')">
+                    <i class="fas fa-list me-2"></i>Transactions
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('payments')">
+                    <i class="fas fa-credit-card me-2"></i>Process Payment
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('customers')">
+                    <i class="fas fa-users me-2"></i>Customers
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('reports')">
+                    <i class="fas fa-chart-bar me-2"></i>Reports
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('settings')">
+                    <i class="fas fa-cog me-2"></i>Settings
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('api')">
+                    <i class="fas fa-code me-2"></i>API Integration
+                </a>
+            </nav>
+            
+            <div class="mt-auto pt-4">
+                <div class="bg-white bg-opacity-10 rounded p-3">
+                    <h6 class="mb-2">Merchant Status</h6>
+                    <span class="badge bg-success">
+                        <i class="fas fa-check-circle me-1"></i>Verified
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-fill">
+            <!-- Top Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-light navbar-custom">
+                <div class="container-fluid">
+                    <span class="navbar-brand mb-0 h1">Merchant Dashboard</span>
+                    <div class="navbar-nav ms-auto">
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-2"></i>Test Merchant
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="main-content p-4">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Dashboard Overview</h2>
+                        <button class="btn btn-primary" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh
+                        </button>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="stat-card p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="stat-icon bg-primary me-3">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-muted mb-1">Total Revenue</h6>
+                                        <h3 class="mb-0" id="totalRevenue">KES 0</h3>
+                                        <small class="text-success">
+                                            <i class="fas fa-arrow-up me-1"></i>12.5% vs last month
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="stat-card p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="stat-icon bg-success me-3">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-muted mb-1">Transactions</h6>
+                                        <h3 class="mb-0" id="totalTransactions">0</h3>
+                                        <small class="text-success">
+                                            <i class="fas fa-arrow-up me-1"></i>8.2% vs last month
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="stat-card p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="stat-icon bg-info me-3">
+                                        <i class="fas fa-percentage"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-muted mb-1">Success Rate</h6>
+                                        <h3 class="mb-0" id="successRate">0%</h3>
+                                        <small class="text-success">
+                                            <i class="fas fa-arrow-up me-1"></i>2.1% vs last month
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="stat-card p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="stat-icon bg-warning me-3">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="text-muted mb-1">Customers</h6>
+                                        <h3 class="mb-0" id="totalCustomers">0</h3>
+                                        <small class="text-success">
+                                            <i class="fas fa-arrow-up me-1"></i>15.3% vs last month
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="row">
+                        <div class="col-lg-8 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-chart-area me-2"></i>Transaction Volume
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="volumeChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-chart-pie me-2"></i>Payment Methods
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="methodsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-clock me-2"></i>Recent Transactions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentTransactions">
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                <i class="fas fa-spinner fa-spin me-2"></i>Loading transactions...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Section -->
+                <div id="transactions-section" class="section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Transaction History</h2>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="exportTransactions()">
+                                <i class="fas fa-download me-2"></i>Export
+                            </button>
+                            <button class="btn btn-primary" onclick="refreshTransactions()">
+                                <i class="fas fa-sync-alt me-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-select" id="statusFilter">
+                                        <option value="">All Statuses</option>
+                                        <option value="SUCCESS">Success</option>
+                                        <option value="PENDING">Pending</option>
+                                        <option value="FAILED">Failed</option>
+                                        <option value="CANCELLED">Cancelled</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Payment Method</label>
+                                    <select class="form-select" id="methodFilter">
+                                        <option value="">All Methods</option>
+                                        <option value="CARD">Card</option>
+                                        <option value="MOBILE_MONEY">Mobile Money</option>
+                                        <option value="BANK_TRANSFER">Bank Transfer</option>
+                                        <option value="PAYONTERMS">Pay on Terms</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Date Range</label>
+                                    <input type="date" class="form-control" id="dateFrom">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">&nbsp;</label>
+                                    <input type="date" class="form-control" id="dateTo">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <button class="btn btn-primary" onclick="applyFilters()">
+                                        <i class="fas fa-filter me-2"></i>Apply Filters
+                                    </button>
+                                    <button class="btn btn-outline-secondary ms-2" onclick="clearFilters()">
+                                        <i class="fas fa-times me-2"></i>Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Table -->
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Transaction ID</th>
+                                            <th>Customer</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transactionsTable">
+                                        <!-- Transactions will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Process Payment Section -->
+                <div id="payments-section" class="section" style="display: none;">
+                    <h2 class="mb-4">Process New Payment</h2>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <form id="paymentForm">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Customer Email</label>
+                                            <input type="email" class="form-control" id="customerEmail" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Customer Phone</label>
+                                            <input type="tel" class="form-control" id="customerPhone" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Amount</label>
+                                            <div class="input-group">
+                                                <select class="form-select" id="currency" style="max-width: 100px;">
+                                                    <option value="KES">KES</option>
+                                                    <option value="USD">USD</option>
+                                                    <option value="EUR">EUR</option>
+                                                </select>
+                                                <input type="number" class="form-control" id="amount" step="0.01" required>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Description</label>
+                                            <input type="text" class="form-control" id="description" placeholder="Payment description">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Payment Method</label>
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="paymentMethod" id="cardMethod" value="CARD" checked>
+                                                        <label class="form-check-label" for="cardMethod">
+                                                            <i class="fas fa-credit-card me-2"></i>Card
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" name="paymentMethod" id="mobileMethod" value="MOBILE_MONEY">
+                                                        <label class="form-check-label" for="mobileMethod">
+                                                            <i class="fas fa-mobile-alt me-2"></i>M-Pesa
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Card Details -->
+                                        <div id="cardDetails">
+                                            <div class="mb-3">
+                                                <label class="form-label">Card Number</label>
+                                                <input type="text" class="form-control" id="cardNumber" placeholder="4111 1111 1111 1111">
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <label class="form-label">Expiry</label>
+                                                    <input type="text" class="form-control" id="cardExpiry" placeholder="MM/YY">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label">CVV</label>
+                                                    <input type="text" class="form-control" id="cardCvv" placeholder="123">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Mobile Money Details -->
+                                        <div id="mobileDetails" style="display: none;">
+                                            <div class="mb-3">
+                                                <label class="form-label">Phone Number</label>
+                                                <input type="tel" class="form-control" id="mobilePhone" placeholder="+254712345678">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-credit-card me-2"></i>Process Payment
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other sections (placeholder) -->
+                <div id="customers-section" class="section" style="display: none;">
+                    <h2>Customer Management</h2>
+                    <p class="text-muted">Customer management features would be implemented here.</p>
+                </div>
+
+                <div id="reports-section" class="section" style="display: none;">
+                    <h2>Reports & Analytics</h2>
+                    <p class="text-muted">Advanced reporting features would be implemented here.</p>
+                </div>
+
+                <div id="settings-section" class="section" style="display: none;">
+                    <h2>Account Settings</h2>
+                    <p class="text-muted">Account configuration settings would be implemented here.</p>
+                </div>
+
+                <div id="api-section" class="section" style="display: none;">
+                    <h2>API Integration</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>API Keys</h5>
+                            <div class="mb-3">
+                                <label class="form-label">Public Key</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" value="pk_test_abcd1234efgh5678" readonly>
+                                    <button class="btn btn-outline-secondary" onclick="copyToClipboard('pk_test_abcd1234efgh5678')">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Secret Key</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" value="sk_test_wxyz9876mnop3210" readonly>
+                                    <button class="btn btn-outline-secondary" onclick="toggleSecretKey()">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Global variables
+        let authToken = localStorage.getItem('authToken');
+        let volumeChart, methodsChart;
+
+        // Navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Load section-specific data
+            if (sectionName === 'dashboard') {
+                loadDashboardData();
+            } else if (sectionName === 'transactions') {
+                loadTransactions();
+            }
+        }
+
+        // API helper
+        function makeApiRequest(url, method = 'GET', data = null) {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+            
+            if (authToken) {
+                options.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            
+            return fetch(url, options)
+                .then(response => response.json())
+                .catch(error => ({
+                    success: false,
+                    message: 'Network error: ' + error.message
+                }));
+        }
+
+        // Dashboard functions
+        async function loadDashboardData() {
+            try {
+                const response = await makeApiRequest('/api/merchants/statistics');
+                if (response.success) {
+                    updateDashboardStats(response.data);
+                }
+                
+                // Load recent transactions
+                const transactionsResponse = await makeApiRequest('/api/payments?limit=10');
+                if (transactionsResponse.success) {
+                    updateRecentTransactions(transactionsResponse.data);
+                }
+                
+                // Initialize charts
+                initializeCharts();
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        function updateDashboardStats(stats) {
+            document.getElementById('totalRevenue').textContent = 
+                `KES ${(stats.totalVolume || 0).toLocaleString()}`;
+            document.getElementById('totalTransactions').textContent = 
+                (stats.totalTransactions || 0).toLocaleString();
+            document.getElementById('successRate').textContent = 
+                `${((stats.successRate || 0) * 100).toFixed(1)}%`;
+            document.getElementById('totalCustomers').textContent = 
+                (stats.totalCustomers || 0).toLocaleString();
+        }
+
+        function updateRecentTransactions(transactions) {
+            const tbody = document.getElementById('recentTransactions');
+            if (!transactions || transactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No transactions found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = transactions.map(tx => `
+                <tr>
+                    <td><code>${tx.id}</code></td>
+                    <td>${tx.currency} ${tx.amount.toLocaleString()}</td>
+                    <td>
+                        <i class="fas fa-${getMethodIcon(tx.paymentMethod)} me-1"></i>
+                        ${tx.paymentMethod}
+                    </td>
+                    <td>
+                        <span class="badge transaction-badge bg-${getStatusColor(tx.status)}">
+                            ${tx.status}
+                        </span>
+                    </td>
+                    <td>${new Date(tx.createdAt).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewTransaction('${tx.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function initializeCharts() {
+            // Volume Chart
+            const volumeCtx = document.getElementById('volumeChart').getContext('2d');
+            if (volumeChart) volumeChart.destroy();
+            
+            volumeChart = new Chart(volumeCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Transaction Volume',
+                        data: [12000, 19000, 15000, 25000, 22000, 30000],
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Methods Chart
+            const methodsCtx = document.getElementById('methodsChart').getContext('2d');
+            if (methodsChart) methodsChart.destroy();
+            
+            methodsChart = new Chart(methodsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Card', 'M-Pesa', 'Bank Transfer', 'Pay on Terms'],
+                    datasets: [{
+                        data: [45, 30, 15, 10],
+                        backgroundColor: ['#007bff', '#28a745', '#ffc107', '#17a2b8']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Utility functions
+        function getMethodIcon(method) {
+            const icons = {
+                'CARD': 'credit-card',
+                'MOBILE_MONEY': 'mobile-alt',
+                'BANK_TRANSFER': 'university',
+                'PAYONTERMS': 'calendar'
+            };
+            return icons[method] || 'question';
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'SUCCESS': 'success',
+                'PENDING': 'warning',
+                'FAILED': 'danger',
+                'CANCELLED': 'secondary'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        // Payment form handling
+        document.addEventListener('DOMContentLoaded', function() {
+            // Payment method toggle
+            document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const cardDetails = document.getElementById('cardDetails');
+                    const mobileDetails = document.getElementById('mobileDetails');
+                    
+                    if (this.value === 'CARD') {
+                        cardDetails.style.display = 'block';
+                        mobileDetails.style.display = 'none';
+                    } else if (this.value === 'MOBILE_MONEY') {
+                        cardDetails.style.display = 'none';
+                        mobileDetails.style.display = 'block';
+                    }
+                });
+            });
+
+            // Payment form submission
+            document.getElementById('paymentForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = {
+                    merchantId: 'merchant_123',
+                    amount: parseFloat(document.getElementById('amount').value),
+                    currency: document.getElementById('currency').value,
+                    paymentMethod: document.querySelector('input[name="paymentMethod"]:checked').value,
+                    description: document.getElementById('description').value,
+                    customerDetails: {
+                        email: document.getElementById('customerEmail').value,
+                        phone: document.getElementById('customerPhone').value
+                    },
+                    paymentDetails: {}
+                };
+
+                // Add payment method specific details
+                if (formData.paymentMethod === 'CARD') {
+                    formData.paymentDetails = {
+                        cardNumber: document.getElementById('cardNumber').value,
+                        expiryMonth: document.getElementById('cardExpiry').value.split('/')[0],
+                        expiryYear: '20' + document.getElementById('cardExpiry').value.split('/')[1],
+                        cvv: document.getElementById('cardCvv').value,
+                        holderName: 'Test User'
+                    };
+                } else if (formData.paymentMethod === 'MOBILE_MONEY') {
+                    formData.paymentDetails = {
+                        phoneNumber: document.getElementById('mobilePhone').value,
+                        provider: 'mpesa'
+                    };
+                }
+
+                try {
+                    const response = await makeApiRequest('/api/payments/process', 'POST', formData);
+                    
+                    if (response.success) {
+                        alert('Payment processed successfully!');
+                        document.getElementById('paymentForm').reset();
+                        // Refresh dashboard if on dashboard
+                        if (document.getElementById('dashboard-section').style.display !== 'none') {
+                            loadDashboardData();
+                        }
+                    } else {
+                        alert('Payment failed: ' + response.message);
+                    }
+                } catch (error) {
+                    alert('Error processing payment: ' + error.message);
+                }
+            });
+
+            // Load initial data
+            loadDashboardData();
+        });
+
+        // Additional functions
+        function refreshDashboard() {
+            loadDashboardData();
+        }
+
+        function viewTransaction(id) {
+            alert(`View transaction ${id} - This would open transaction details`);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            alert('Copied to clipboard!');
+        }
+
+        function toggleSecretKey() {
+            const input = event.target.closest('.input-group').querySelector('input');
+            const icon = event.target.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // Transactions section functions
+        async function loadTransactions() {
+            // Implementation would load and display transactions
+            console.log('Loading transactions...');
+        }
+
+        function applyFilters() {
+            // Implementation would apply filters to transaction list
+            console.log('Applying filters...');
+        }
+
+        function clearFilters() {
+            // Clear all filter inputs
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('methodFilter').value = '';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+        }
+
+        function exportTransactions() {
+            alert('Export functionality would be implemented here');
+        }
+
+        function refreshTransactions() {
+            loadTransactions();
+        }
+    </script>
+</body>
+</html>

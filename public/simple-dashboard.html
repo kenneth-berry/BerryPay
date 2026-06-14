@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BerryPay Enterprise Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --berry-primary: #6f42c1;
+            --berry-secondary: #28a745;
+            --berry-accent: #fd7e14;
+            --berry-danger: #dc3545;
+            --berry-dark: #343a40;
+            --berry-light: #f8f9fa;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--berry-primary) 0%, var(--berry-secondary) 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--berry-primary);
+        }
+
+        .stat-label {
+            color: var(--berry-dark);
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        .payment-method-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .method-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .visa { background: linear-gradient(45deg, #1a1f71, #3b82f6); }
+        .mastercard { background: linear-gradient(45deg, #eb001b, #ff5f00); }
+        .mpesa { background: linear-gradient(45deg, #00a651, #00d14c); }
+        .paypal { background: linear-gradient(45deg, #003087, #0070ba); }
+
+        .transaction-row {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+
+        .action-btn {
+            background: var(--berry-primary);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--berry-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: var(--berry-primary);
+        }
+
+        .section-title {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-credit-card text-primary me-2"></i>
+                <strong>BerryPay Enterprise</strong>
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item">
+                    <span class="nav-link">
+                        <i class="fas fa-circle text-success me-1"></i>
+                        System Online
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <!-- Stats Overview -->
+        <h2 class="section-title">
+            <i class="fas fa-chart-line me-2"></i>
+            Real-time Analytics
+        </h2>
+        
+        <div class="row" id="statsContainer">
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-value" id="totalTransactions">-</div>
+                    <div class="stat-label">Total Transactions</div>
+                    <i class="fas fa-exchange-alt text-primary fs-1 mt-2"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-value" id="totalVolume">-</div>
+                    <div class="stat-label">Total Volume</div>
+                    <i class="fas fa-dollar-sign text-success fs-1 mt-2"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-value" id="successRate">-</div>
+                    <div class="stat-label">Success Rate</div>
+                    <i class="fas fa-check-circle text-success fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-value" id="fraudDetection">-</div>
+                    <div class="stat-label">Fraud Alerts</div>
+                    <i class="fas fa-shield-alt text-warning fs-1 mt-2"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-value" id="activeUsers">-</div>
+                    <div class="stat-label">Active Users</div>
+                    <i class="fas fa-users text-info fs-1 mt-2"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-value" id="avgTransaction">-</div>
+                    <div class="stat-label">Avg Transaction</div>
+                    <i class="fas fa-calculator text-primary fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="stat-card">
+                    <h4 class="mb-3">
+                        <i class="fas fa-chart-area me-2"></i>
+                        Transaction Volume Trends
+                    </h4>
+                    <div class="chart-container">
+                        <canvas id="volumeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <h4 class="mb-3">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Payment Methods
+                    </h4>
+                    <div class="chart-container">
+                        <canvas id="methodsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <h2 class="section-title mt-5">
+            <i class="fas fa-credit-card me-2"></i>
+            Payment Methods Management
+        </h2>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <div class="stat-card">
+                    <div id="paymentMethodsContainer" class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading payment methods...
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <h5 class="mb-3">Quick Actions</h5>
+                    <button class="btn action-btn w-100 mb-2" onclick="testPayment()">
+                        <i class="fas fa-play me-2"></i>
+                        Test Payment
+                    </button>
+                    <button class="btn action-btn w-100 mb-2" onclick="refreshData()">
+                        <i class="fas fa-sync me-2"></i>
+                        Refresh Data
+                    </button>
+                    <button class="btn action-btn w-100" onclick="exportReport()">
+                        <i class="fas fa-download me-2"></i>
+                        Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <h2 class="section-title mt-5">
+            <i class="fas fa-list me-2"></i>
+            Recent Transactions
+        </h2>
+        
+        <div class="stat-card">
+            <div id="transactionsContainer" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading transactions...
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let volumeChart, methodsChart;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+            initializeCharts();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(loadDashboardData, 30000);
+        });
+
+        async function loadDashboardData() {
+            try {
+                // Load stats
+                const statsResponse = await fetch('/api/stats');
+                const stats = await statsResponse.json();
+                updateStats(stats);
+
+                // Load payment methods
+                const methodsResponse = await fetch('/api/payment/methods');
+                const methods = await methodsResponse.json();
+                updatePaymentMethods(methods.methods);
+
+                // Load transactions
+                const transactionsResponse = await fetch('/api/transactions');
+                const transactions = await transactionsResponse.json();
+                updateTransactions(transactions.transactions);
+
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        function updateStats(stats) {
+            document.getElementById('totalTransactions').textContent = stats.totalTransactions.toLocaleString();
+            document.getElementById('totalVolume').textContent = '$' + stats.totalVolume.toLocaleString();
+            document.getElementById('successRate').textContent = stats.successRate + '%';
+            document.getElementById('fraudDetection').textContent = stats.fraudDetection;
+            document.getElementById('activeUsers').textContent = stats.activeUsers.toLocaleString();
+            document.getElementById('avgTransaction').textContent = '$' + stats.avgTransactionValue.toFixed(2);
+        }
+
+        function updatePaymentMethods(methods) {
+            const container = document.getElementById('paymentMethodsContainer');
+            container.innerHTML = '';
+            container.classList.remove('loading');
+
+            methods.forEach(method => {
+                const methodDiv = document.createElement('div');
+                methodDiv.className = 'payment-method-card';
+                methodDiv.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <div class="method-icon ${method.id}">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h6 class="mb-0">${method.name}</h6>
+                            <small class="text-muted">${method.type.replace('_', ' ')}</small>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-success fw-bold">${method.fees.percentage}% + $${method.fees.fixed}</div>
+                        <small class="text-muted">${method.enabled ? 'Active' : 'Inactive'}</small>
+                    </div>
+                `;
+                container.appendChild(methodDiv);
+            });
+        }
+
+        function updateTransactions(transactions) {
+            const container = document.getElementById('transactionsContainer');
+            container.innerHTML = '';
+            container.classList.remove('loading');
+
+            if (transactions.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">No recent transactions</p>';
+                return;
+            }
+
+            transactions.forEach(transaction => {
+                const transactionDiv = document.createElement('div');
+                transactionDiv.className = 'transaction-row';
+                transactionDiv.innerHTML = `
+                    <div>
+                        <h6 class="mb-1">${transaction.customer}</h6>
+                        <small class="text-muted">${transaction.id} • ${transaction.method}</small>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold">$${transaction.amount.toFixed(2)}</div>
+                        <span class="status-badge status-${transaction.status}">${transaction.status}</span>
+                    </div>
+                `;
+                container.appendChild(transactionDiv);
+            });
+        }
+
+        function initializeCharts() {
+            // Volume Chart
+            const volumeCtx = document.getElementById('volumeChart').getContext('2d');
+            volumeChart = new Chart(volumeCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Transaction Volume',
+                        data: [12000, 19000, 15000, 25000, 22000, 30000],
+                        borderColor: '#6f42c1',
+                        backgroundColor: 'rgba(111, 66, 193, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Methods Chart
+            const methodsCtx = document.getElementById('methodsChart').getContext('2d');
+            methodsChart = new Chart(methodsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Visa', 'Mastercard', 'M-Pesa', 'PayPal'],
+                    datasets: [{
+                        data: [35, 25, 25, 15],
+                        backgroundColor: ['#1a1f71', '#eb001b', '#00a651', '#003087']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Quick Actions
+        async function testPayment() {
+            try {
+                const response = await fetch('/api/payment/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        amount: 100.00,
+                        currency: 'USD',
+                        method: 'visa',
+                        customer: 'Test Customer'
+                    })
+                });
+
+                const result = await response.json();
+                alert(`Test payment ${result.success ? 'successful' : 'failed'}!\nTransaction ID: ${result.transaction?.id}`);
+                
+                if (result.success) {
+                    loadDashboardData(); // Refresh data
+                }
+            } catch (error) {
+                alert('Test payment failed: ' + error.message);
+            }
+        }
+
+        function refreshData() {
+            loadDashboardData();
+        }
+
+        function exportReport() {
+            alert('Export functionality would generate a detailed report here');
+        }
+    </script>
+</body>
+</html>

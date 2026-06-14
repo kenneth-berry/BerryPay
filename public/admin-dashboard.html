@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BerryPay Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            margin-bottom: 8px;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            transform: translateX(5px);
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .admin-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .admin-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-color-1), var(--bg-color-2));
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .stat-card.primary { --bg-color-1: #667eea; --bg-color-2: #764ba2; }
+        .stat-card.success { --bg-color-1: #11998e; --bg-color-2: #38ef7d; }
+        .stat-card.warning { --bg-color-1: #f093fb; --bg-color-2: #f5576c; }
+        .stat-card.info { --bg-color-1: #4facfe; --bg-color-2: #00f2fe; }
+        .stat-card.danger { --bg-color-1: #fa709a; --bg-color-2: #fee140; }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-indicator.online { background-color: #28a745; }
+        .status-indicator.offline { background-color: #dc3545; }
+        .status-indicator.warning { background-color: #ffc107; }
+        
+        .merchant-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .merchant-card:hover {
+            border-left-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        
+        .fraud-alert {
+            border-left: 4px solid #dc3545;
+            background-color: #fff5f5;
+        }
+        .fraud-alert.high-risk {
+            border-left-color: #dc3545;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+        }
+        
+        .activity-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s ease;
+        }
+        .activity-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .navbar-admin {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 3px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="sidebar p-3" style="width: 280px;">
+            <div class="d-flex align-items-center mb-4">
+                <i class="fas fa-shield-alt fa-2x me-3 text-warning"></i>
+                <div>
+                    <h4 class="mb-0">BerryPay</h4>
+                    <small class="text-light opacity-75">Admin Portal</small>
+                </div>
+            </div>
+            
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="#" onclick="showSection('overview')">
+                    <i class="fas fa-tachometer-alt me-3"></i>System Overview
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('merchants')">
+                    <i class="fas fa-store me-3"></i>Merchant Management
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('transactions')">
+                    <i class="fas fa-exchange-alt me-3"></i>Transaction Monitor
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('fraud')">
+                    <i class="fas fa-shield-alt me-3"></i>Fraud Detection
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('corporate')">
+                    <i class="fas fa-building me-3"></i>Corporate Billing
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('analytics')">
+                    <i class="fas fa-chart-line me-3"></i>Analytics & Reports
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('compliance')">
+                    <i class="fas fa-balance-scale me-3"></i>Compliance
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('system')">
+                    <i class="fas fa-server me-3"></i>System Health
+                </a>
+                <a class="nav-link" href="#" onclick="showSection('settings')">
+                    <i class="fas fa-cog me-3"></i>Settings
+                </a>
+            </nav>
+            
+            <div class="mt-auto pt-4">
+                <div class="bg-white bg-opacity-10 rounded p-3">
+                    <h6 class="mb-2">System Status</h6>
+                    <div class="d-flex align-items-center">
+                        <span class="status-indicator online"></span>
+                        <small>All Systems Operational</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-fill">
+            <!-- Top Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-light navbar-admin">
+                <div class="container-fluid">
+                    <span class="navbar-brand mb-0 h1">
+                        <i class="fas fa-crown me-2 text-warning"></i>Admin Dashboard
+                    </span>
+                    <div class="navbar-nav ms-auto">
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                                <div class="bg-primary rounded-circle p-2 me-2">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                                Admin User
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-bell me-2"></i>Notifications</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="main-content p-4">
+                <!-- System Overview Section -->
+                <div id="overview-section" class="section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>System Overview</h2>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="exportSystemReport()">
+                                <i class="fas fa-download me-2"></i>Export Report
+                            </button>
+                            <button class="btn btn-success" onclick="refreshOverview()">
+                                <i class="fas fa-sync-alt me-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- System Stats -->
+                    <div class="row mb-4">
+                        <div class="col-xl-2-4 col-md-4 col-sm-6 mb-3">
+                            <div class="stat-card primary">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-store fa-2x me-3"></i>
+                                    <div>
+                                        <h3 class="mb-0" id="totalMerchants">0</h3>
+                                        <small>Total Merchants</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2-4 col-md-4 col-sm-6 mb-3">
+                            <div class="stat-card success">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-money-bill-wave fa-2x me-3"></i>
+                                    <div>
+                                        <h3 class="mb-0" id="totalVolume">0</h3>
+                                        <small>Total Volume</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2-4 col-md-4 col-sm-6 mb-3">
+                            <div class="stat-card info">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exchange-alt fa-2x me-3"></i>
+                                    <div>
+                                        <h3 class="mb-0" id="totalTransactions">0</h3>
+                                        <small>Transactions</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2-4 col-md-4 col-sm-6 mb-3">
+                            <div class="stat-card warning">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-shield-alt fa-2x me-3"></i>
+                                    <div>
+                                        <h3 class="mb-0" id="fraudAlerts">0</h3>
+                                        <small>Fraud Alerts</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2-4 col-md-4 col-sm-6 mb-3">
+                            <div class="stat-card danger">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-percentage fa-2x me-3"></i>
+                                    <div>
+                                        <h3 class="mb-0" id="successRate">0%</h3>
+                                        <small>Success Rate</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Transaction Volume Chart -->
+                        <div class="col-lg-8 mb-4">
+                            <div class="admin-card">
+                                <div class="card-header border-0 pb-0">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-chart-area me-2 text-primary"></i>Transaction Volume
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="volumeChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="col-lg-4 mb-4">
+                            <div class="admin-card">
+                                <div class="card-header border-0 pb-0">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-clock me-2 text-info"></i>Recent Activity
+                                    </h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div id="recentActivity" style="max-height: 300px; overflow-y: auto;">
+                                        <!-- Activity items will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="admin-card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3 col-sm-6 mb-3">
+                                            <button class="btn btn-outline-primary w-100" onclick="processKYBApprovals()">
+                                                <i class="fas fa-check-circle me-2"></i>Approve KYB
+                                            </button>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-3">
+                                            <button class="btn btn-outline-warning w-100" onclick="reviewFraudAlerts()">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>Review Alerts
+                                            </button>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-3">
+                                            <button class="btn btn-outline-success w-100" onclick="generateReports()">
+                                                <i class="fas fa-file-alt me-2"></i>Generate Reports
+                                            </button>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-3">
+                                            <button class="btn btn-outline-info w-100" onclick="systemMaintenance()">
+                                                <i class="fas fa-tools me-2"></i>Maintenance
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Merchant Management Section -->
+                <div id="merchants-section" class="section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Merchant Management</h2>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="exportMerchants()">
+                                <i class="fas fa-download me-2"></i>Export
+                            </button>
+                            <button class="btn btn-success" onclick="refreshMerchants()">
+                                <i class="fas fa-sync-alt me-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Merchant Filters -->
+                    <div class="admin-card mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="form-label">KYB Status</label>
+                                    <select class="form-select" id="kybStatusFilter">
+                                        <option value="">All Statuses</option>
+                                        <option value="PENDING">Pending</option>
+                                        <option value="SUBMITTED">Submitted</option>
+                                        <option value="UNDER_REVIEW">Under Review</option>
+                                        <option value="APPROVED">Approved</option>
+                                        <option value="REJECTED">Rejected</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Business Type</label>
+                                    <select class="form-select" id="businessTypeFilter">
+                                        <option value="">All Types</option>
+                                        <option value="E-commerce">E-commerce</option>
+                                        <option value="Retail">Retail</option>
+                                        <option value="Services">Services</option>
+                                        <option value="SaaS">SaaS</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Search</label>
+                                    <input type="text" class="form-control" id="merchantSearch" placeholder="Business name or email">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button class="btn btn-primary w-100" onclick="applyMerchantFilters()">
+                                        <i class="fas fa-filter me-2"></i>Apply Filters
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Merchants List -->
+                    <div class="admin-card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Merchant</th>
+                                            <th>Business Type</th>
+                                            <th>KYB Status</th>
+                                            <th>Volume</th>
+                                            <th>Success Rate</th>
+                                            <th>Joined</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="merchantsList">
+                                        <!-- Merchants will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction Monitor Section -->
+                <div id="transactions-section" class="section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Transaction Monitor</h2>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-warning" onclick="flagSuspicious()">
+                                <i class="fas fa-flag me-2"></i>Flag Suspicious
+                            </button>
+                            <button class="btn btn-success" onclick="refreshTransactions()">
+                                <i class="fas fa-sync-alt me-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Stats -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="admin-card text-center">
+                                <div class="card-body">
+                                    <h3 class="text-success" id="liveTransactions">0</h3>
+                                    <small class="text-muted">Live Transactions</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="admin-card text-center">
+                                <div class="card-body">
+                                    <h3 class="text-primary" id="liveVolume">KES 0</h3>
+                                    <small class="text-muted">Live Volume</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="admin-card text-center">
+                                <div class="card-body">
+                                    <h3 class="text-warning" id="pendingReview">0</h3>
+                                    <small class="text-muted">Pending Review</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="admin-card text-center">
+                                <div class="card-body">
+                                    <h3 class="text-danger" id="failedTransactions">0</h3>
+                                    <small class="text-muted">Failed Today</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Table -->
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Recent Transactions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Transaction ID</th>
+                                            <th>Merchant</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Status</th>
+                                            <th>Risk Score</th>
+                                            <th>Time</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transactionsList">
+                                        <!-- Transactions will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fraud Detection Section -->
+                <div id="fraud-section" class="section" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Fraud Detection Center</h2>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-danger" onclick="updateBlacklist()">
+                                <i class="fas fa-ban me-2"></i>Manage Blacklist
+                            </button>
+                            <button class="btn btn-success" onclick="refreshFraudData()">
+                                <i class="fas fa-sync-alt me-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fraud Stats -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="admin-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-danger rounded-circle p-3 me-3">
+                                            <i class="fas fa-exclamation-triangle text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="mb-0" id="highRiskAlerts">0</h4>
+                                            <small class="text-muted">High Risk Alerts</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="admin-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-warning rounded-circle p-3 me-3">
+                                            <i class="fas fa-eye text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="mb-0" id="underReview">0</h4>
+                                            <small class="text-muted">Under Review</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="admin-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-success rounded-circle p-3 me-3">
+                                            <i class="fas fa-shield-check text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="mb-0" id="blockedTransactions">0</h4>
+                                            <small class="text-muted">Blocked Today</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fraud Alerts -->
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Active Fraud Alerts</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="fraudAlertsList">
+                                <!-- Fraud alerts will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other sections placeholders -->
+                <div id="corporate-section" class="section" style="display: none;">
+                    <h2>Corporate Billing Management</h2>
+                    <p class="text-muted">Corporate billing management features would be implemented here.</p>
+                </div>
+
+                <div id="analytics-section" class="section" style="display: none;">
+                    <h2>Analytics & Reports</h2>
+                    <p class="text-muted">Advanced analytics and reporting features would be implemented here.</p>
+                </div>
+
+                <div id="compliance-section" class="section" style="display: none;">
+                    <h2>Compliance & Regulatory</h2>
+                    <p class="text-muted">Compliance management and regulatory reporting would be implemented here.</p>
+                </div>
+
+                <div id="system-section" class="section" style="display: none;">
+                    <h2>System Health & Monitoring</h2>
+                    <p class="text-muted">System monitoring and health check features would be implemented here.</p>
+                </div>
+
+                <div id="settings-section" class="section" style="display: none;">
+                    <h2>System Settings</h2>
+                    <p class="text-muted">System configuration and settings would be implemented here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Admin Dashboard JavaScript
+        let authToken = localStorage.getItem('adminToken');
+        let volumeChart;
+
+        // Navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Load section-specific data
+            loadSectionData(sectionName);
+        }
+
+        // API helper
+        function makeApiRequest(url, method = 'GET', data = null) {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+            
+            if (authToken) {
+                options.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            
+            return fetch(url, options)
+                .then(response => response.json())
+                .catch(error => ({
+                    success: false,
+                    message: 'Network error: ' + error.message
+                }));
+        }
+
+        // Load section data
+        async function loadSectionData(section) {
+            switch(section) {
+                case 'overview':
+                    await loadSystemOverview();
+                    break;
+                case 'merchants':
+                    await loadMerchants();
+                    break;
+                case 'transactions':
+                    await loadTransactions();
+                    break;
+                case 'fraud':
+                    await loadFraudData();
+                    break;
+            }
+        }
+
+        // System Overview
+        async function loadSystemOverview() {
+            try {
+                const response = await makeApiRequest('/api/admin/dashboard');
+                if (response.success) {
+                    updateSystemStats(response.data);
+                }
+                
+                // Load recent activity
+                loadRecentActivity();
+                
+                // Initialize charts
+                initializeCharts();
+            } catch (error) {
+                console.error('Error loading system overview:', error);
+            }
+        }
+
+        function updateSystemStats(stats) {
+            document.getElementById('totalMerchants').textContent = 
+                (stats.totalMerchants || 0).toLocaleString();
+            document.getElementById('totalVolume').textContent = 
+                `KES ${(stats.totalVolume || 0).toLocaleString()}`;
+            document.getElementById('totalTransactions').textContent = 
+                (stats.totalTransactions || 0).toLocaleString();
+            document.getElementById('fraudAlerts').textContent = 
+                (stats.fraudAlerts || 0).toLocaleString();
+            document.getElementById('successRate').textContent = 
+                `${((stats.successRate || 0) * 100).toFixed(1)}%`;
+        }
+
+        async function loadRecentActivity() {
+            const activities = [
+                { type: 'merchant', message: 'New merchant registered: ABC Corp', time: '2 minutes ago', icon: 'store', color: 'success' },
+                { type: 'fraud', message: 'High-risk transaction blocked', time: '5 minutes ago', icon: 'shield-alt', color: 'danger' },
+                { type: 'transaction', message: 'Large transaction processed: KES 500,000', time: '8 minutes ago', icon: 'money-bill-wave', color: 'info' },
+                { type: 'kyb', message: 'KYB approved for XYZ Ltd', time: '12 minutes ago', icon: 'check-circle', color: 'success' },
+                { type: 'alert', message: 'Fraud alert resolved', time: '15 minutes ago', icon: 'exclamation-triangle', color: 'warning' }
+            ];
+
+            const container = document.getElementById('recentActivity');
+            container.innerHTML = activities.map(activity => `
+                <div class="activity-item">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-${activity.color} rounded-circle p-2 me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-${activity.icon} text-white" style="font-size: 12px;"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-medium">${activity.message}</div>
+                            <small class="text-muted">${activity.time}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initializeCharts() {
+            // Volume Chart
+            const ctx = document.getElementById('volumeChart').getContext('2d');
+            if (volumeChart) volumeChart.destroy();
+            
+            volumeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                    datasets: [{
+                        label: 'Transaction Volume (KES)',
+                        data: [120000, 190000, 150000, 250000, 220000, 300000, 280000, 350000, 320000, 400000],
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'KES ' + (value / 1000) + 'K';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Merchants Management
+        async function loadMerchants() {
+            const merchants = [
+                { id: '1', businessName: 'ABC E-commerce', type: 'E-commerce', status: 'APPROVED', volume: 'KES 2.5M', successRate: '96.5%', joined: '2023-01-15' },
+                { id: '2', businessName: 'XYZ Services', type: 'Services', status: 'UNDER_REVIEW', volume: 'KES 850K', successRate: '94.2%', joined: '2023-03-22' },
+                { id: '3', businessName: 'Tech Solutions Ltd', type: 'SaaS', status: 'PENDING', volume: 'KES 0', successRate: '-', joined: '2023-10-10' }
+            ];
+
+            const tbody = document.getElementById('merchantsList');
+            tbody.innerHTML = merchants.map(merchant => `
+                <tr class="merchant-card">
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary rounded-circle p-2 me-3" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-store text-white"></i>
+                            </div>
+                            <div>
+                                <div class="fw-medium">${merchant.businessName}</div>
+                                <small class="text-muted">ID: ${merchant.id}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${merchant.type}</td>
+                    <td>
+                        <span class="badge bg-${getStatusColor(merchant.status)}">
+                            ${merchant.status.replace('_', ' ')}
+                        </span>
+                    </td>
+                    <td>${merchant.volume}</td>
+                    <td>${merchant.successRate}</td>
+                    <td>${new Date(merchant.joined).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="viewMerchant('${merchant.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="approveMerchant('${merchant.id}')">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Transactions Monitor
+        async function loadTransactions() {
+            // Update live stats
+            document.getElementById('liveTransactions').textContent = '1,247';
+            document.getElementById('liveVolume').textContent = 'KES 2.1M';
+            document.getElementById('pendingReview').textContent = '23';
+            document.getElementById('failedTransactions').textContent = '15';
+
+            const transactions = [
+                { id: 'tx_001', merchant: 'ABC Corp', amount: 'KES 15,000', method: 'CARD', status: 'SUCCESS', riskScore: '15', time: '2 min ago' },
+                { id: 'tx_002', merchant: 'XYZ Ltd', amount: 'KES 85,000', method: 'MOBILE_MONEY', status: 'PENDING', riskScore: '65', time: '5 min ago' },
+                { id: 'tx_003', merchant: 'Tech Solutions', amount: 'KES 250,000', method: 'BANK_TRANSFER', status: 'FAILED', riskScore: '25', time: '8 min ago' }
+            ];
+
+            const tbody = document.getElementById('transactionsList');
+            tbody.innerHTML = transactions.map(tx => `
+                <tr>
+                    <td><code>${tx.id}</code></td>
+                    <td>${tx.merchant}</td>
+                    <td>${tx.amount}</td>
+                    <td>
+                        <i class="fas fa-${getMethodIcon(tx.method)} me-1"></i>
+                        ${tx.method.replace('_', ' ')}
+                    </td>
+                    <td>
+                        <span class="badge bg-${getStatusColor(tx.status)}">
+                            ${tx.status}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-${getRiskColor(tx.riskScore)}">
+                            ${tx.riskScore}
+                        </span>
+                    </td>
+                    <td>${tx.time}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewTransaction('${tx.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Fraud Detection
+        async function loadFraudData() {
+            // Update fraud stats
+            document.getElementById('highRiskAlerts').textContent = '8';
+            document.getElementById('underReview').textContent = '15';
+            document.getElementById('blockedTransactions').textContent = '3';
+
+            const fraudAlerts = [
+                { id: 'alert_001', type: 'HIGH', message: 'Multiple failed card attempts from same IP', transaction: 'tx_045', time: '5 min ago', status: 'OPEN' },
+                { id: 'alert_002', type: 'CRITICAL', message: 'Suspicious velocity pattern detected', transaction: 'tx_067', time: '12 min ago', status: 'UNDER_REVIEW' },
+                { id: 'alert_003', type: 'MEDIUM', message: 'Unusual geographic pattern', transaction: 'tx_089', time: '25 min ago', status: 'RESOLVED' }
+            ];
+
+            const container = document.getElementById('fraudAlertsList');
+            container.innerHTML = fraudAlerts.map(alert => `
+                <div class="fraud-alert ${alert.type.toLowerCase()}-risk rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-${alert.type === 'CRITICAL' ? 'danger' : alert.type === 'HIGH' ? 'warning' : 'info'} me-2">
+                                    ${alert.type} RISK
+                                </span>
+                                <small class="text-muted">${alert.time}</small>
+                            </div>
+                            <h6 class="mb-1">${alert.message}</h6>
+                            <small class="text-muted">Transaction: ${alert.transaction}</small>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="reviewAlert('${alert.id}', 'ALLOW')">
+                                    <i class="fas fa-check text-success me-2"></i>Allow
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" onclick="reviewAlert('${alert.id}', 'BLOCK')">
+                                    <i class="fas fa-ban text-danger me-2"></i>Block
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" onclick="reviewAlert('${alert.id}', 'REVIEW')">
+                                    <i class="fas fa-eye text-warning me-2"></i>Mark for Review
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Utility functions
+        function getStatusColor(status) {
+            const colors = {
+                'SUCCESS': 'success',
+                'APPROVED': 'success',
+                'PENDING': 'warning',
+                'UNDER_REVIEW': 'info',
+                'FAILED': 'danger',
+                'REJECTED': 'danger',
+                'CANCELLED': 'secondary'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        function getMethodIcon(method) {
+            const icons = {
+                'CARD': 'credit-card',
+                'MOBILE_MONEY': 'mobile-alt',
+                'BANK_TRANSFER': 'university',
+                'PAYONTERMS': 'calendar'
+            };
+            return icons[method] || 'question';
+        }
+
+        function getRiskColor(score) {
+            const numScore = parseInt(score);
+            if (numScore >= 80) return 'danger';
+            if (numScore >= 60) return 'warning';
+            if (numScore >= 30) return 'info';
+            return 'success';
+        }
+
+        // Action functions
+        function refreshOverview() {
+            loadSystemOverview();
+        }
+
+        function processKYBApprovals() {
+            alert('KYB approval workflow would be implemented here');
+        }
+
+        function reviewFraudAlerts() {
+            showSection('fraud');
+        }
+
+        function generateReports() {
+            alert('Report generation would be implemented here');
+        }
+
+        function systemMaintenance() {
+            alert('System maintenance tools would be implemented here');
+        }
+
+        function viewMerchant(id) {
+            alert(`View merchant ${id} details`);
+        }
+
+        function approveMerchant(id) {
+            if (confirm(`Approve merchant ${id}?`)) {
+                alert(`Merchant ${id} approved`);
+                loadMerchants();
+            }
+        }
+
+        function viewTransaction(id) {
+            alert(`View transaction ${id} details`);
+        }
+
+        function reviewAlert(id, action) {
+            if (confirm(`${action} alert ${id}?`)) {
+                alert(`Alert ${id} ${action.toLowerCase()}ed`);
+                loadFraudData();
+            }
+        }
+
+        function refreshMerchants() {
+            loadMerchants();
+        }
+
+        function refreshTransactions() {
+            loadTransactions();
+        }
+
+        function refreshFraudData() {
+            loadFraudData();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSystemOverview();
+        });
+    </script>
+</body>
+</html>
